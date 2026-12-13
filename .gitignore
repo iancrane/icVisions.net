@@ -61,6 +61,8 @@ BenchmarkDotNet.Artifacts/
 project.lock.json
 project.fragment.lock.json
 artifacts/
+# but publish the site's root Artifacts folder
+!/Artifacts/
 
 # ASP.NET Scaffolding
 ScaffoldingReadMe.txt
