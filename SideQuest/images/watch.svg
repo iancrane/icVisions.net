@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 440" font-family="Helvetica Neue, Arial, Helvetica, sans-serif" text-anchor="middle">
+  <defs>
+    <clipPath id="screen"><circle cx="160" cy="220" r="120"/></clipPath>
+    <linearGradient id="task"><stop offset="0" stop-color="#2E4A8B"/><stop offset="1" stop-color="#2E4A8B" stop-opacity="0.3"/></linearGradient>
+    <linearGradient id="case" x2="1" y2="1"><stop offset="0" stop-color="#5b606b"/><stop offset="1" stop-color="#23262d"/></linearGradient>
+  </defs>
+  <path d="M98 100 L108 8 Q109 0 117 0 H203 Q211 0 212 8 L222 100 Z M98 340 L108 432 Q109 440 117 440 H203 Q211 440 212 432 L222 340 Z" fill="#30343d"/>
+  <rect x="296" y="166" width="14" height="34" rx="5" fill="#3b3f49"/>
+  <rect x="296" y="240" width="14" height="34" rx="5" fill="#3b3f49"/>
+  <circle cx="160" cy="220" r="144" fill="url(#case)"/>
+  <circle cx="160" cy="220" r="131" fill="#000"/>
+  <g clip-path="url(#screen)">
+    <rect x="40" y="100" width="240" height="126" fill="url(#task)"/>
+    <text x="160" y="137" font-size="13" fill="#D9E2FF">3 deep</text>
+    <text x="160" y="172" font-size="25" fill="#D9E2FF">Find the</text>
+    <text x="160" y="201" font-size="25" fill="#D9E2FF">tape</text>
+    <rect x="40" y="226" width="240" height="52" fill="#B4C5FF"/>
+    <text x="160" y="246" font-size="12" fill="#0F1F4B">Done, back to</text>
+    <text x="160" y="266" font-size="17" fill="#0F1F4B">Feed the cat</text>
+    <rect x="40" y="283" width="118" height="60" rx="8" fill="#8FA6E8"/>
+    <rect x="162" y="283" width="118" height="60" rx="8" fill="#3B4664"/>
+    <text x="121" y="310" font-size="16" fill="#0F1F4B">Push</text>
+    <text x="201" y="310" font-size="16" fill="#D9E2FF">Insert</text>
+  </g>
+</svg>
