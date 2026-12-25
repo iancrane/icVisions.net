@@ -1,15 +1,12 @@
-// The working watch on the SideQuest help page. It follows the watch app's rules, but listens to nothing: visitors type or pick what they would say.
+// The working watch on the SideQuest help page. It listens to nothing: visitors type or pick what they would say.
+// Its rules, timings and heartbeat come from SideQuestRules.js, which the SideQuest build makes from the watch app's own code.
 (function () {
-    const UNDO_SECONDS = 5;
+    const rules = window["SideQuest:rules"].com.icvisions.sidequest.web;
     const HOLD_MILLISECONDS = 500;
-    const ACTION_WORDS = "book|bring|buy|call|check|clean|cook|do|drive|drop|eat|email|feed|find|finish|fix|get|go|grab|make|move|order|pack|pay|pick|put|return|schedule|send|set|shave|shower|start|take|turn|walk|wrap|write";
-    const SPLITTING_AND = new RegExp(`(?<!\\b(?:go|come|run|try))\\s+and\\s+(?=(?:${ACTION_WORDS})\\b)`, "i");   // Keeps "go and get milk" whole
-    const PULSE_SECONDS = 10;
     const FIRST_BEAT_MILLISECONDS = 1700;
     const BUZZ_MILLISECONDS = 200;
-    const TRACE_MILLISECONDS = 1300;    // The green dot's trip across the heartbeat line, and its fading trail
-    const HEARTBEAT = "M0 148H38L55 134 71 148H88L98 160 110 62 127 184 139 148H159L177 128 194 148H260L277 134 293 148H309L319 160 331 62 347 184 360 148H380L398 128 416 148H440";
-    const START_TASKS = ["Wrap presents"];
+    const HEARTBEAT = rules.heartbeatPath(440, 239);
+    const START_TASKS = ["Wrap presents", "Water the plants"];
     const IDEAS = {
         add: ["Find the tape", "Take a shower and then get dressed"],
         insert: ["Feed the cat", "Call Mom then buy stamps"]
@@ -22,15 +19,15 @@
     const wordsInput = document.getElementById("words");
     const ideas = document.getElementById("ideas");
 
-    let tasks = [];                 // Each task is { name, hasPulse }. The first one is current
-    let lastChange = null;          // { label, previousTasks }, for the Cancel or Undo button. Null hides it
-    let changeTimer = 0;
+    let stack = new rules.WebStack([]);
+    let wayBack = null;             // "Cancel" or "Undo" while its button shows
+    let wayBackTimer = 0;
     let pulseTimer = 0;
     let firstBeatTimer = 0;
     let traceTimer = 0;
     let isPulseFelt = false;        // The opening heartbeat only shows. It shakes and vibrates once the visitor uses Pulse
     let holdTimer = 0;
-    let pendingAdd = null;          // { mode: "add" or "insert", isTyped, hasPulse }
+    let pendingAdd = null;          // { mode: "add" or "insert", isTyped }
     let mirrorObserver = new MutationObserver(() => {});
     let demoNumber = 0;             // Changes whenever a demo starts or is interrupted
 
@@ -43,68 +40,60 @@
         list: { tasks: ["Find the tape", "Feed the cat", "Wrap presents"], steps: [["press", "task"], ["list"]] },
         several: { tasks: ["Wrap presents"], steps: [["press", "add"], ["hear", "add", "Take a shower and then get dressed"], ["add", "add", "Take a shower and then get dressed"], ["tell", "Two tasks from one sentence, with the first one on top."]] },
         typing: { tasks: ["Wrap presents"], steps: [["tell", "Touch and hold Add..."], ["press", "add"], ["type", "add", "Check now and then for snow"], ["tell", "Typed, so it stays in one piece."]] },
-        pulse: { tasks: ["Wrap presents"], steps: [["press", "add"], ["hear", "add", "Get the vacuum", true], ["add", "add", "Get the vacuum", true], ["tell", "Your mind wanders..."], ["buzz"], ["tell", "Bzzt. Oh right, the vacuum."], ["buzz"], ["tell", "It buzzes every 10 seconds until you're done. We sped it up here."]] }
+        pulse: { tasks: ["Get the vacuum", "Wrap presents"], steps: [["press", "pulse"], ["pulse"], ["tell", "Your mind wanders..."], ["buzz"], ["tell", "Bzzt. Oh right, the vacuum."], ["buzz"], ["tell", "It buzzes every 10 seconds, for every task, until you turn it off. We sped it up here."]] },
+        delete: { tasks: ["Call the plumber", "Wrap presents"], steps: [["press", "delete"], ["delete"], ["tell", "Gone, and it doesn't count as done."]] }
     };
 
-    /* Task rules */
+    /* Changing the stack */
 
-    // Splits at "then". If that finds at least two tasks, also splits at "and" when an action word follows
-    function splitSpokenTasks(words) {
-        const parts = words.split(/[\s,.]*\b(?:and\s+)?then\b[\s,.]*/i).filter(Boolean);
-        if (parts.length < 2 || /\bnow\s+and\s+then\b/i.test(words)) return [words];
-        return parts.flatMap(part => part.split(SPLITTING_AND)).filter(Boolean);
-    }
-
-    function capitalize(text) {
-        return text.charAt(0).toUpperCase() + text.slice(1);
-    }
-
-    function createTasks(names) {
-        return names.map(name => ({ name: capitalize(name.trim()), hasPulse: false }));
-    }
-
-    function addTasks(mode, words, isTyped, hasPulse) {
-        const newTasks = createTasks(isTyped ? [words] : splitSpokenTasks(words));
-        newTasks.forEach(task => { task.hasPulse = hasPulse; });
-        const previousTasks = tasks.slice();
-        const position = mode === "insert" && tasks.length > 0 ? 1 : 0;
-        tasks.splice(position, 0, ...newTasks);
-        offerToTakeBack("Cancel", previousTasks);
-        tell(describeAdded(mode, newTasks.length));
+    function addTasks(mode, words, isTyped) {
+        const previousCount = stack.tasks.length;
+        if (mode === "add") stack.add(words, isTyped);
+        else stack.insert(words, isTyped);
+        offerWayBack();
+        tell(describeAdded(mode, stack.tasks.length - previousCount));
     }
 
     function describeAdded(mode, count) {
         if (count > 1) return `Added ${count} tasks. Cancel takes them all back.`;
-        return mode === "add" || tasks.length === 1 ? "That's your current task now." : "It goes next, after your current task.";
+        return mode === "add" || stack.tasks.length === 1 ? "That's your current task now." : "It goes next, after your current task.";
     }
 
     function finishTask() {
-        const previousTasks = tasks.slice();
-        const finishedTask = tasks.shift();
-        offerToTakeBack("Undo", previousTasks);
-        tell(tasks.length > 0 ? `Finished: ${finishedTask.name}. Next up: ${tasks[0].name}.` : "All done. Tap No tasks to start again.");
+        const finishedTask = stack.tasks[0];
+        stack.finish();
+        offerWayBack();
+        const nextTask = stack.tasks[0];
+        tell(nextTask ? `Finished: ${finishedTask}. Next up: ${nextTask}.` : "All done. Tap No tasks to start again.");
+    }
+
+    function deleteTask() {
+        const deletedTask = stack.tasks[0];
+        stack.delete();
+        offerWayBack();
+        tell(`Deleted, not done: ${deletedTask}.`);
     }
 
     function takeBack() {
-        tell(lastChange.label === "Undo" ? "Put back." : "Canceled.");
-        tasks = lastChange.previousTasks;
-        clearLastChange();
+        tell(wayBack === "Undo" ? "Put back." : "Canceled.");
+        stack.undo();
+        clearWayBack();
     }
 
-    function offerToTakeBack(label, previousTasks) {
-        clearTimeout(changeTimer);
-        lastChange = { label, previousTasks };
-        changeTimer = setTimeout(expireLastChange, UNDO_SECONDS * 1000);
+    function offerWayBack() {
+        clearWayBack();
+        wayBack = stack.wayBack;
+        wayBackTimer = setTimeout(expireWayBack, rules.timings.wayBackMilliseconds);
     }
 
-    function clearLastChange() {
-        clearTimeout(changeTimer);
-        lastChange = null;
+    function clearWayBack() {
+        clearTimeout(wayBackTimer);
+        wayBack = null;
     }
 
     // Cancel turns into Done, and Undo goes away
-    function expireLastChange() {
-        clearLastChange();
+    function expireWayBack() {
+        clearWayBack();
         const middle = screen.querySelector(".middle");
         if (middle) middle.replaceWith(createMiddle());
     }
@@ -115,10 +104,10 @@
     function restartPulse() {
         clearTimeout(firstBeatTimer);
         clearInterval(pulseTimer);
-        if (tasks.length === 0 || !tasks[0].hasPulse) return;
+        if (!stack.isPulsing) return;
         const beat = isPulseFelt ? buzz : traceHeartbeat;
         firstBeatTimer = setTimeout(beat, FIRST_BEAT_MILLISECONDS);
-        pulseTimer = setInterval(beat, PULSE_SECONDS * 1000);
+        pulseTimer = setInterval(beat, rules.timings.pulseSeconds * 1000);
     }
 
     function buzz() {
@@ -131,7 +120,7 @@
     function traceHeartbeat() {
         restartAnimation("beat");
         clearTimeout(traceTimer);
-        traceTimer = setTimeout(() => stopAnimations("beat", "buzz"), TRACE_MILLISECONDS);
+        traceTimer = setTimeout(() => stopAnimations("beat", "buzz"), rules.timings.heartbeatMilliseconds);
     }
 
     function restartAnimation(className) {
@@ -171,6 +160,7 @@
     }
 
     function createTaskPanel() {
+        const tasks = stack.tasks;
         if (tasks.length === 0) {
             const emptyPanel = createButton("task empty", "", () => startAdding("add", false));
             emptyPanel.append(createTaskName("No tasks"));
@@ -178,8 +168,8 @@
         }
 
         const panel = createButton("task", "", showList);
-        if (tasks[0].hasPulse) panel.append(createHeartbeat());
-        panel.append(createElement("span", "depth", `${tasks.length} deep`), createTaskName(tasks[0].name));
+        if (stack.isPulsing) panel.append(createHeartbeat());
+        panel.append(createElement("span", "depth", `${tasks.length} deep`), createTaskName(tasks[0]));
         return panel;
     }
 
@@ -197,17 +187,56 @@
         return name;
     }
 
-    // Right after adding, Cancel takes the place of Done. After finishing, Undo sits beside it
+    // Three buttons: the heart, Done and the X. Right after adding, Done and the X join into Cancel. After finishing, an undo arrow takes the heart's place. Nothing ever moves
     function createMiddle() {
         const middle = createElement("div", "middle");
-        if (lastChange) middle.append(createButton(lastChange.label.toLowerCase(), lastChange.label, () => { takeBack(); showMain(); }));
-        if (tasks.length > 0 && lastChange?.label !== "Cancel") middle.append(createDoneButton());
+        if (stack.tasks.length === 0) middle.append(...(wayBack ? [createWayBackButton()] : []));
+        else if (wayBack === "Cancel") middle.append(createPulseButton(), createWayBackButton());
+        else middle.append(wayBack ? createUndoArrow() : createPulseButton(), createDoneButton(), createDeleteButton());
         return middle;
+    }
+
+    function createWayBackButton() {
+        return createButton(wayBack.toLowerCase(), wayBack, () => { takeBack(); showMain(); });
+    }
+
+    function createUndoArrow() {
+        const button = createWayBackButton();
+        button.classList.add("arrow");
+        button.setAttribute("aria-label", wayBack);
+        button.innerHTML = createSymbol(rules.undoViewSize, rules.undoPath);
+        return button;
+    }
+
+    function createSymbol(viewSize, path) {
+        return `<svg viewBox="0 0 ${viewSize} ${viewSize}" aria-hidden="true"><path d="${path}"/></svg>`;
+    }
+
+    function createDeleteButton() {
+        const button = createButton("delete", "", () => { deleteTask(); showMain(); });
+        button.setAttribute("aria-label", "Delete without marking it done");
+        return button;
+    }
+
+    function createPulseButton() {
+        const button = createButton("pulse", "", () => { setPulse(!stack.isPulseOn); showMain(); });
+        button.setAttribute("aria-label", "Pulse");
+        button.setAttribute("aria-pressed", stack.isPulseOn);
+        button.innerHTML = createSymbol(rules.heartViewSize, rules.heartPath);
+        return button;
+    }
+
+    function setPulse(isOn) {
+        stack.setPulse(isOn);
+        isPulseFelt = true;
+        if (isOn) setTimeout(buzz);   // Waits until the screen shows the heartbeat
+        tell(isOn ? `Pulse is on. It buzzes every ${rules.timings.pulseSeconds} seconds until everything is done.` : "Pulse is off.");
     }
 
     function createDoneButton() {
         const doneButton = createButton("done", "Done", () => { finishTask(); showMain(); });
-        if (tasks.length > 1) doneButton.append(createElement("small", "next", `Next: ${tasks[1].name}`));
+        const nextTask = stack.tasks[1];
+        if (nextTask) doneButton.append(createElement("small", "next", `Next: ${nextTask}`));
         return doneButton;
     }
 
@@ -228,28 +257,15 @@
         const panel = createElement("div", "full");
         const title = isTyped ? "Typing" : mode === "add" ? "New current task" : "Next task";
         panel.append(createElement("b", "", title), createElement("span", "heard", words));
-        if (mode === "add" && !isTyped) panel.append(createPulseBox("Pulse", pendingAdd));
         screen.replaceChildren(panel);
-    }
-
-    // The target is a task, or the task being added
-    function createPulseBox(text, target) {
-        const label = createElement("label", "pulse", text);
-        const box = createElement("input", "");
-        box.type = "checkbox";
-        box.checked = target.hasPulse;
-        box.addEventListener("change", () => { stopDemo(); target.hasPulse = box.checked; isPulseFelt = true; restartPulse(); });
-        label.append(box);
-        return label;
     }
 
     function showList() {
         const list = createElement("div", "full stack");
-        const [currentTask, ...waitingTasks] = tasks;
+        const [currentTask, ...waitingTasks] = stack.tasks;
         list.append(
-            createElement("b", "", `Stack (${tasks.length})`),
+            createElement("b", "", `Stack (${stack.tasks.length})`),
             createListItem(currentTask, 0),
-            createPulseBox(`Pulse every ${PULSE_SECONDS} seconds`, currentTask),
             ...waitingTasks.map((task, index) => createListItem(task, index + 1)),
             createButton("backButton", "Back", showMain));
         screen.replaceChildren(list);
@@ -257,7 +273,7 @@
     }
 
     function createListItem(task, index) {
-        const item = createElement("span", index === 0 ? "item current" : "item", task.name);
+        const item = createElement("span", index === 0 ? "item current" : "item", task);
         item.prepend(createElement("small", "", ["Now", "Next"][index] || String(index + 1)));
         return item;
     }
@@ -269,7 +285,7 @@
     /* Trying it out */
 
     function startAdding(mode, isTyped) {
-        pendingAdd = { mode, isTyped, hasPulse: false };
+        pendingAdd = { mode, isTyped };
         showWords(mode, isTyped ? "..." : "Listening...", isTyped);
         speakLabel.textContent = isTyped ? "Type the task" : "Type or pick what you'd say";
         ideas.replaceChildren(...(isTyped ? [] : IDEAS[mode]).map(createIdeaButton));
@@ -287,9 +303,9 @@
     }
 
     function finishAdding(words) {
-        const { mode, isTyped, hasPulse } = pendingAdd;
+        const { mode, isTyped } = pendingAdd;
         closeForm();
-        if (words.trim()) addTasks(mode, words.trim(), isTyped, hasPulse);
+        if (words.trim()) addTasks(mode, words.trim(), isTyped);
         showMain();
     }
 
@@ -301,9 +317,9 @@
     function reset() {
         stopDemo();
         closeForm();
-        clearLastChange();
-        tasks = createTasks(START_TASKS);
-        tasks[0].hasPulse = true;
+        clearWayBack();
+        stack = new rules.WebStack(START_TASKS);
+        stack.setPulse(true);
         isPulseFelt = false;
         showMain();
         tell("You're wrapping presents, and the tape is missing. Tap Add.");
@@ -313,23 +329,25 @@
 
     const demoSteps = {
         press: className => { showMain(); screen.querySelector("." + className).classList.add("pressed"); },
-        hear: (mode, words, hasPulse) => { pendingAdd = { mode, hasPulse: Boolean(hasPulse) }; showWords(mode, words, false); },
-        add: (mode, words, hasPulse) => { addTasks(mode, words, false, Boolean(hasPulse)); showMain(); },
-        type: (mode, words) => { addTasks(mode, words, true, false); showMain(); },
+        hear: (mode, words) => showWords(mode, words, false),
+        add: (mode, words) => { addTasks(mode, words, false); showMain(); },
+        type: (mode, words) => { addTasks(mode, words, true); showMain(); },
         finish: () => { finishTask(); showMain(); },
+        delete: () => { deleteTask(); showMain(); },
+        pulse: () => { setPulse(true); showMain(); },
         takeBack: () => { takeBack(); showMain(); },
         list: showList,
         buzz: buzz,
         tell: tell
     };
-    const stepPauses = { press: 800, hear: 1700, tell: 1300, finish: 1100, add: 300, type: 300, takeBack: 300, list: 300, buzz: 500 };
+    const stepPauses = { press: 800, hear: 1700, tell: 1300, finish: 1100, delete: 1100, pulse: 1500, add: 300, type: 300, takeBack: 300, list: 300, buzz: 500 };
 
     async function playDemo(name) {
         stopDemo();
         closeForm();
-        clearLastChange();
+        clearWayBack();
         const thisDemo = demoNumber;
-        tasks = createTasks(demos[name].tasks);
+        stack = new rules.WebStack(demos[name].tasks);
         isPulseFelt = true;
         showMain();
         tell("Watch this...");
@@ -376,6 +394,7 @@
         finishAdding(wordsInput.value);
     });
     document.getElementById("reset").addEventListener("click", reset);
+    rules.setLook((name, value) => document.documentElement.style.setProperty(name, value));   // help.css draws with these
     window.sideQuestWatch = { playDemo, reset, createMirror };
     reset();
 })();

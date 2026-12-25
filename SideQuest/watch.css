@@ -1,0 +1,28 @@
+@charset "utf-8";
+
+/* The watch, shared by every page that shows one: the case, prongs and band are one drawing, and the element inside .case is the screen */
+.case {
+  --screenSize: 280px;
+  display     : grid;
+  height      : calc(var(--screenSize) * 1.1);
+  margin      : calc(var(--screenSize) * 0.19) auto;
+  place-items : center;
+  position    : relative;
+  width       : calc(var(--screenSize) * 1.1);
+}
+
+/* 320 x 404 around a case 308 wide */
+.case::before {
+  background: url("images/watchBody.svg") center / 100% 100%;
+  content   : "";
+  filter    : drop-shadow(0 12px 12px rgba(0,0,0,0.3));
+  inset     : -15.58% -1.95%;
+  position  : absolute;
+}
+
+.case > * {
+  border-radius: 50%;
+  height       : var(--screenSize);
+  position     : relative;
+  width        : var(--screenSize);
+}

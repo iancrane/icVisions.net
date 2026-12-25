@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 404">
+  <!-- The watch without its screen: band, prongs, slim side buttons and bezel. The bezel is 308 wide, centered at 160, 202. watch.css places the screen on it -->
+  <defs>
+    <linearGradient id="bezel" x2="0.8" y2="1"><stop offset="0" stop-color="#8b8f97"/><stop offset="0.45" stop-color="#5b5f67"/><stop offset="1" stop-color="#34373d"/></linearGradient>
+    <linearGradient id="band"><stop offset="0" stop-color="#24272f"/><stop offset="0.15" stop-color="#3a3f4a"/><stop offset="0.85" stop-color="#3a3f4a"/><stop offset="1" stop-color="#24272f"/></linearGradient>
+    <path id="prong" d="M24 129 Q58 82 75 31 Q76.5 27 81 27 H90 Q93 27 93 30 V46 L82 66 L70 100 Z" fill="#17181c" stroke="#474b54" stroke-width="1.2"/>
+    <g id="bandEnd">
+      <path d="M96 44 L100 6 Q101 0 107 0 H213 Q219 0 220 6 L224 44 Q224 47 221 47 H99 Q96 47 96 44 Z" fill="url(#band)"/>
+      <path d="M97.5 32 H222.5" stroke="#565c69" stroke-width="1.5"/>
+      <use href="#prong"/>
+      <use href="#prong" transform="matrix(-1 0 0 1 320 0)"/>
+    </g>
+  </defs>
+  <use href="#bandEnd"/>
+  <use href="#bandEnd" transform="matrix(1 0 0 -1 0 404)"/>
+  <!-- Buttons: arcs that hug the bezel, from 37 to 16 degrees above the middle, and 14 to 35 below it -->
+  <g fill="none" stroke="#6d717a" stroke-width="5" stroke-linecap="round">
+    <path d="M284.6 108.1 A156 156 0 0 1 310 159"/>
+    <path d="M311.4 239.7 A156 156 0 0 1 287.8 291.5"/>
+  </g>
+  <circle cx="160" cy="202" r="154" fill="#17181c"/>
+  <circle cx="160" cy="202" r="152.5" fill="none" stroke="#4d515a" stroke-width="3" stroke-dasharray="1.2 1.2"/>
+  <circle cx="160" cy="202" r="151" fill="url(#bezel)"/>
+</svg>

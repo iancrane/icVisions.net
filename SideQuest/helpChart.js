@@ -10,6 +10,7 @@
         drift: "M7 18a4 4 0 0 1 0-8 5 5 0 0 1 10-1 4.5 4.5 0 0 1 0 9z",
         doors: "M12 21V11M12 11L5 5M12 11l7-6M5 10V5h5M14 5h5v5",
         wrench: "M15 4a5 5 0 0 0-5 7l-6 6 3 3 6-6a5 5 0 0 0 7-6l-3 3-3-1-1-3z",
+        cross: "M5 5l14 14M19 5L5 19",
         now: "M13 3L5 14h6l-1 7 8-11h-6z",
         later: "M12 4a8 8 0 1 0 .01 0M12 8v4l3 2",
         several: "M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4",
@@ -46,14 +47,15 @@
             { icon: "check", label: "I finished", steps: ["Tap Done"], look: "done", text: "The button shows what's next.", demo: "done" },
             {
                 icon: "drift", label: "I lose track", question: "What helps?", options: [
-                    { icon: "heartbeat", label: "Nudge me", steps: ["Tick Pulse"], look: "add", text: "A short buzz every 10 seconds, until you're done.", demo: "pulse" },
-                    { icon: "stack", label: "See it all", steps: ["Tap your task"], look: "add", text: "You can turn Pulse on or off here too.", demo: "list" }
+                    { icon: "heartbeat", label: "Nudge me", steps: ["Tap the heart"], look: "done", text: "Green is on: a short buzz every 10 seconds, until you turn it off.", demo: "pulse" },
+                    { icon: "stack", label: "See it all", steps: ["Tap your task"], look: "add", text: "Swipe right to go back.", demo: "list" }
                 ]
             },
             {
                 icon: "oops", label: "Oops", question: "What happened?", options: [
                     { icon: "speech", label: "Wrong words", steps: ["Tap Cancel"], look: "insert", text: "It's there for 5 seconds.", demo: "cancel" },
-                    { icon: "back", label: "Not done yet", steps: ["Tap Undo"], look: "insert", text: "It's there for 5 seconds.", demo: "undo" }
+                    { icon: "back", label: "Not done yet", steps: ["Tap the curved arrow"], look: "insert", text: "It's there for 5 seconds.", demo: "undo" },
+                    { icon: "cross", label: "Don't need it", steps: ["Tap the red X"], look: "done", text: "It's gone, and doesn't count as done.", demo: "delete" }
                 ]
             },
             {
@@ -87,7 +89,7 @@
                             { icon: "joined", label: "Two became one", steps: ["Say “then” between them"], look: "add", text: "“Shave and shower” is one task. “Shave, then shower” is two.", demo: "several" }
                         ]
                     },
-                    { icon: "heartbeat", label: "No buzz", steps: ["Is the task on top?", "Is Pulse ticked?", "Do Not Disturb: allow alarms"], text: "It slows down when the watch lies still." }
+                    { icon: "heartbeat", label: "No buzz", steps: ["Is the heart green?", "Do Not Disturb: allow alarms"], text: "It slows down when the watch lies still." }
                 ]
             }
         ]

@@ -57,57 +57,23 @@ html {
   color: var(--ice);
 }
 
-.case {
-  background   : #4b505c;
-  border-radius: 50%;
-  box-shadow   : inset -6px -8px 14px rgba(0,0,0,0.45), 0 16px 26px rgba(0,0,0,0.35);
-  margin       : 34px 0 40px;
-  padding      : 14px;
-  position     : relative;
-}
-
-/* Strap, above and below the case */
-.case::before,
-.case::after {
-  background: #30343d;
-  content   : "";
-  height    : 44px;
-  left      : 25%;
-  position  : absolute;
-  width     : 50%;
-  z-index   : 0;
-}
-
-.case::before {
-  border-radius: 10px 10px 0 0;
-  top          : -26px;
-}
-
-.case::after {
-  border-radius: 0 0 10px 10px;
-  bottom       : -26px;
-}
-
 .screen {
   background    : #000;
   border        : 6px solid #000;
-  border-radius : 50%;
   box-sizing    : border-box;
   display       : flex;
   flex-direction: column;
   gap           : 4px;
-  height        : 280px;
   overflow      : hidden;
-  position      : relative;
-  width         : 280px;
-  z-index       : 1;
 }
 
 .screen button {
-  border : 0;
-  color  : var(--ice);
-  margin : 0;
-  padding: 0;
+  border        : 0;
+  color         : var(--ice);
+  font-weight   : 500;
+  letter-spacing: 0.02em;
+  margin        : 0;
+  padding       : 0;
 }
 
 .screen .task {
@@ -118,18 +84,21 @@ html {
   align-items   : center;
   justify-content: center;
   line-height   : 1.12;
-  margin-bottom : -4px;
   position      : relative;
 }
 
-.screen .depth,
 .screen .name {
-  position: relative;
+  margin-top: 24px;
+  position  : relative;
 }
 
-/* Heartbeat, behind the current task while its Pulse is on */
+.screen .empty .name {
+  margin-top: 0;
+}
+
+/* Heartbeat, behind the current task while its Pulse is on. help.js sets the --beat values from the watch app's own */
 .screen .heartbeat {
-  background     : linear-gradient(rgba(43,255,74,0.13) 1px, transparent 1px), linear-gradient(to right, rgba(43,255,74,0.13) 1px, transparent 1px);
+  background     : linear-gradient(var(--beat-grid) 1px, transparent 1px), linear-gradient(to right, var(--beat-grid) 1px, transparent 1px);
   background-size: 15px 15px;
   inset          : 0;
   overflow       : hidden;
@@ -139,38 +108,42 @@ html {
 .heartbeat svg {
   fill           : none;
   height         : 100%;
-  stroke         : rgba(255,255,255,0.26);
+  stroke         : var(--beat-rest);
   stroke-linejoin: round;
   stroke-width   : 4;
   width          : 100%;
 }
 
 .heartbeat .trace {
-  filter          : drop-shadow(0 0 5px #2bff4a);
+  filter          : drop-shadow(0 0 5px var(--beat-green));
   opacity         : 0;
-  stroke          : #2bff4a;
+  stroke          : var(--beat-green);
   stroke-dasharray: 1;
 }
 
 .heartbeat .dot {
-  fill   : #d8ffde;
-  filter : drop-shadow(0 0 6px #2bff4a);
+  fill   : var(--beat-dot);
+  filter : drop-shadow(0 0 6px var(--beat-green));
   opacity: 0;
   stroke : none;
 }
 
 .beat .trace {
-  animation: trace 1.3s linear;
+  animation: trace var(--beat-sweep) linear, fade var(--beat-fade) linear var(--beat-sweep) both;
 }
 
 .beat .dot {
-  animation: dot 0.4s linear;
+  animation: dot var(--beat-sweep) linear;
 }
 
 @keyframes trace {
-  0%   { opacity: 1; stroke-dashoffset: 1; }
-  31%  { opacity: 1; stroke-dashoffset: 0; }
-  100% { opacity: 0; stroke-dashoffset: 0; }
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+
+@keyframes fade {
+  from { opacity: 1; }
+  to   { opacity: 0; }
 }
 
 @keyframes dot {
@@ -183,8 +156,11 @@ html {
 }
 
 .screen .depth {
-  font-size    : 13px;
-  margin-bottom: 8px;
+  font-size: 14px;
+  left     : 0;
+  position : absolute;
+  right    : 0;
+  top      : 14px;
 }
 
 .screen .name {
@@ -193,41 +169,102 @@ html {
 }
 
 .screen .middle {
-  display: flex;
-  flex   : 0 0 21%;
-  gap    : 4px;
+  --sideButton: calc((var(--screenSize) - 12px) * 0.21);
+  display     : flex;
+  flex        : 0 0 21%;
+  gap         : 4px;
+}
+
+.screen .middle button {
+  border-radius: 8px;
 }
 
 .screen .done {
   background : var(--pale);
   color      : #0f1f4b;
   flex       : 1;
-  font-size  : 20px;
-  line-height: 1.2;
+  font-size  : 23px;
+  line-height: 1.1;
   min-width  : 0;
+}
+
+.screen .pulse,
+.screen .undo.arrow,
+.screen .delete {
+  background: var(--slate);
+  flex      : 0 0 var(--sideButton);
+  position  : relative;
+}
+
+.screen .undo.arrow svg {
+  display: block;
+  fill   : var(--ice);
+  height : 26px;
+  margin : 0 auto;
+  width  : 26px;
+}
+
+.screen .pulse svg {
+  display        : block;
+  fill           : none;
+  height         : 24px;
+  margin         : 0 auto;
+  stroke         : var(--pulse-off);
+  stroke-linejoin: round;
+  stroke-width   : 2.4;
+  width          : 24px;
+}
+
+.screen .pulse[aria-pressed="true"] svg {
+  fill  : var(--pulse-on);
+  stroke: var(--pulse-on);
+}
+
+/* A thick X without an outline */
+.screen .delete::before,
+.screen .delete::after,
+.screen .cancel::before,
+.screen .cancel::after {
+  background   : var(--delete-red);
+  border-radius: 3px;
+  content      : "";
+  height       : 6px;
+  position     : absolute;
+  right        : calc(var(--sideButton) / 2);
+  top          : 50%;
+  transform    : translate(50%, -50%) rotate(45deg);
+  width        : 28px;
+}
+
+.screen .delete::after,
+.screen .cancel::after {
+  transform: translate(50%, -50%) rotate(-45deg);
 }
 
 .screen .next {
   display      : block;
-  font-size    : 14px;
+  font-size    : 15.5px;
+  line-height  : 1.25;
   margin       : 0 auto;
-  max-width    : 86%;
+  max-width    : 90%;
   overflow     : hidden;
   text-overflow: ellipsis;
   white-space  : nowrap;
 }
 
 .screen .undo {
-  background  : var(--slate);
-  flex        : 0 0 30%;
-  font-size   : 15px;
-  padding-left: 12px;
-}
-
-.screen .cancel {
   background: var(--slate);
   flex      : 1;
   font-size : 17px;
+}
+
+/* Done and the X as one button, with the word where Done was */
+.screen .cancel {
+  background   : var(--slate);
+  flex         : 1;
+  font-size    : 20px;
+  padding-right: calc(var(--sideButton) + 4px);
+  position     : relative;
 }
 
 .screen .bottom {
@@ -238,19 +275,21 @@ html {
 
 .screen .bottom button {
   flex          : 1;
-  font-size     : 16px;
+  font-size     : 17px;
   padding-bottom: 16px;
   touch-action  : manipulation;
   user-select   : none;
 }
 
 .screen .add {
-  background  : var(--blue);
-  padding-left: 40px;
+  background   : var(--blue);
+  border-radius: 0 8px 0 0;
+  padding-left : 40px;
 }
 
 .screen .insert {
   background   : var(--slate);
+  border-radius: 8px 0 0 0;
   padding-right: 40px;
 }
 
@@ -300,39 +339,6 @@ html {
 .screen .stack small {
   display  : block;
   font-size: 13px;
-}
-
-.screen .pulse {
-  align-items  : center;
-  background   : var(--slate);
-  border-radius: 16px;
-  box-sizing   : border-box;
-  cursor       : pointer;
-  display      : flex;
-  flex         : none;
-  font-size    : 15px;
-  gap          : 10px;
-  margin-top   : 12px;
-  min-height   : 38px;
-  padding      : 4px 14px;
-}
-
-.screen .pulse input {
-  accent-color: var(--pale);
-  height      : 20px;
-  margin      : 0;
-  width       : 20px;
-}
-
-.screen .pulse:has(:checked) {
-  background: var(--blue);
-}
-
-.screen .stack .pulse {
-  justify-content: space-between;
-  margin-top     : 5px;
-  text-align     : left;
-  width          : 100%;
 }
 
 .screen .backButton {
@@ -536,7 +542,8 @@ html {
   background: var(--blue);
 }
 
-#chart svg {
+.choice svg,
+.again svg {
   fill           : none;
   flex           : none;
   stroke         : currentColor;
@@ -656,9 +663,7 @@ html {
   }
 
   .mirror .case {
-    margin: 34px auto 32px;
-    width : fit-content;
-    zoom  : 0.75;
+    zoom: 0.75;
   }
 
   .answer .mirrorStatus {
@@ -674,12 +679,7 @@ html {
   }
 
   .case {
-    margin: 28px 0 32px;
-  }
-
-  .screen {
-    height: 250px;
-    width : 250px;
+    --screenSize: 250px;
   }
 }
 
@@ -689,11 +689,11 @@ html {
   }
 
   @keyframes buzz {
-    50% { background: #f2a33a; }
+    50% { filter: brightness(1.5); }
   }
 
   @keyframes trace {
-    0%, 60% { opacity: 1; stroke-dashoffset: 0; }
+    from { stroke-dashoffset: 0; }
   }
 
   .beat .dot {

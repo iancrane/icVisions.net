@@ -18,10 +18,8 @@
   line-height: 1.4em;
 }
 
-.sq-watch {
-  display: block;
-  height : 360px;
-  width  : auto;
+.sq-intro .case {
+  --screenSize: 240px;
 }
 
 .sq-steps {
