@@ -19,7 +19,7 @@
     let stack = new rules.WebStack([]);
     let wayBack = null;             // "Cancel" or "Undo" while its button shows
     let wayBackTimer = 0;
-    let isPulseFelt = false;        // The opening heartbeat only shows. It shakes and vibrates once the visitor uses Pulse
+    let isPulseFelt = false;        // The opening heartbeat only shows. It shakes and vibrates once the visitor taps the watch, because browsers allow no vibration before a tap
     let holdTimer = 0;
     let pendingAdd = null;          // { mode: "add" or "insert", isTyped }
     let mirrorObserver = new MutationObserver(() => {});
@@ -102,7 +102,6 @@
 
     function setPulse(isOn) {
         stack.setPulse(isOn);
-        isPulseFelt = true;
         if (isOn) setTimeout(buzz);   // Waits until the screen shows the heartbeat
         tell(isOn ? `Pulse is on. It buzzes every ${rules.timings.pulseSeconds} seconds until everything is done.` : "Pulse is off.");
     }
@@ -121,7 +120,7 @@
     };
 
     function byVisitor(action) {
-        return () => { stopDemo(); action(); };
+        return () => { stopDemo(); isPulseFelt = true; action(); };
     }
 
     function showMain() {
