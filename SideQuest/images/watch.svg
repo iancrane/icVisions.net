@@ -1,4 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 440" font-family="Helvetica Neue, Arial, Helvetica, sans-serif" text-anchor="middle">
+  <style>
+    /* A green dot traces the heartbeat in 400 ms, then its trail fades. Repeats every 5 seconds */
+    .trail, .dot { opacity: 0; }
+    .trail path { stroke-dasharray: 1; }
+    .dot { offset-path: path("M0 148H38L55 134 71 148H88L98 160 110 62 127 184 139 148H159L177 128 194 148H260L277 134 293 148H309L319 160 331 62 347 184 360 148H380L398 128 416 148H440"); }
+    @media (prefers-reduced-motion: no-preference) {
+      .trail { animation: fade 5s linear 1s infinite; }
+      .trail path { animation: trace 5s linear 1s infinite; }
+      .dot { animation: sweep 5s linear 1s infinite; }
+    }
+    @keyframes fade { 0%, 8% { opacity: 1; } 26%, 100% { opacity: 0; } }
+    @keyframes trace { 0% { stroke-dashoffset: 1; } 8%, 100% { stroke-dashoffset: 0; } }
+    @keyframes sweep { 0% { offset-distance: 0%; opacity: 1; } 8% { offset-distance: 100%; opacity: 1; } 8.1%, 100% { offset-distance: 100%; opacity: 0; } }
+  </style>
   <defs>
     <clipPath id="screen"><circle cx="160" cy="220" r="120"/></clipPath>
     <linearGradient id="task"><stop offset="0" stop-color="#2E4A8B"/><stop offset="1" stop-color="#2E4A8B" stop-opacity="0.3"/></linearGradient>
@@ -15,9 +29,11 @@
     <rect x="40" y="100" width="240" height="126" fill="url(#grid)"/>
     <g transform="translate(40 98) scale(0.5455)" fill="none" stroke-width="4" stroke-linejoin="round">
       <path d="M0 148H38L55 134 71 148H88L98 160 110 62 127 184 139 148H159L177 128 194 148H260L277 134 293 148H309L319 160 331 62 347 184 360 148H380L398 128 416 148H440" stroke="#FFF" stroke-opacity="0.26"/>
-      <path d="M0 148H38L55 134 71 148H88L98 160 110 62 127 184 139 148H159L177 128 194 148H260" stroke="#2BFF4A" stroke-opacity="0.25" stroke-width="12"/>
-      <path d="M0 148H38L55 134 71 148H88L98 160 110 62 127 184 139 148H159L177 128 194 148H260" stroke="#2BFF4A"/>
-      <circle cx="260" cy="148" r="7" fill="#D8FFDE" stroke="#2BFF4A"/>
+      <g class="trail" stroke="#2BFF4A">
+        <path pathLength="1" d="M0 148H38L55 134 71 148H88L98 160 110 62 127 184 139 148H159L177 128 194 148H260L277 134 293 148H309L319 160 331 62 347 184 360 148H380L398 128 416 148H440" stroke-opacity="0.28" stroke-width="13"/>
+        <path pathLength="1" d="M0 148H38L55 134 71 148H88L98 160 110 62 127 184 139 148H159L177 128 194 148H260L277 134 293 148H309L319 160 331 62 347 184 360 148H380L398 128 416 148H440"/>
+      </g>
+      <circle class="dot" r="7" fill="#D8FFDC" stroke="#2BFF4A"/>
     </g>
     <text x="160" y="137" font-size="13" fill="#D9E2FF">3 deep</text>
     <text x="160" y="172" font-size="25" fill="#D9E2FF">Find the</text>

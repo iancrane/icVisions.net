@@ -5,6 +5,7 @@
     const ACTION_WORDS = "book|bring|buy|call|check|clean|cook|do|drive|drop|eat|email|feed|find|finish|fix|get|go|grab|make|move|order|pack|pay|pick|put|return|schedule|send|set|shave|shower|start|take|turn|walk|wrap|write";
     const SPLITTING_AND = new RegExp(`(?<!\\b(?:go|come|run|try))\\s+and\\s+(?=(?:${ACTION_WORDS})\\b)`, "i");   // Keeps "go and get milk" whole
     const PULSE_SECONDS = 10;
+    const FIRST_BEAT_MILLISECONDS = 1700;
     const BUZZ_MILLISECONDS = 200;
     const TRACE_MILLISECONDS = 1300;    // The green dot's trip across the heartbeat line, and its fading trail
     const HEARTBEAT = "M0 148H38L55 134 71 148H88L98 160 110 62 127 184 139 148H159L177 128 194 148H260L277 134 293 148H309L319 160 331 62 347 184 360 148H380L398 128 416 148H440";
@@ -25,7 +26,9 @@
     let lastChange = null;          // { label, previousTasks }, for the Cancel or Undo button. Null hides it
     let changeTimer = 0;
     let pulseTimer = 0;
-    let buzzTimer = 0;
+    let firstBeatTimer = 0;
+    let traceTimer = 0;
+    let isPulseFelt = false;        // The opening heartbeat only shows. It shakes and vibrates once the visitor uses Pulse
     let holdTimer = 0;
     let pendingAdd = null;          // { mode: "add" or "insert", isTyped, hasPulse }
     let mirrorObserver = new MutationObserver(() => {});
@@ -108,23 +111,39 @@
 
     /* Pulse */
 
+    // The first beat comes early, so nobody waits 10 seconds to see it
     function restartPulse() {
+        clearTimeout(firstBeatTimer);
         clearInterval(pulseTimer);
-        if (tasks.length > 0 && tasks[0].hasPulse) pulseTimer = setInterval(buzz, PULSE_SECONDS * 1000);
+        if (tasks.length === 0 || !tasks[0].hasPulse) return;
+        const beat = isPulseFelt ? buzz : traceHeartbeat;
+        firstBeatTimer = setTimeout(beat, FIRST_BEAT_MILLISECONDS);
+        pulseTimer = setInterval(beat, PULSE_SECONDS * 1000);
     }
 
     function buzz() {
-        const watchCases = document.querySelectorAll(".case");
-        watchCases.forEach(restartBuzzAnimation);
-        clearTimeout(buzzTimer);
-        buzzTimer = setTimeout(() => watchCases.forEach(watchCase => watchCase.classList.remove("buzz")), TRACE_MILLISECONDS);
+        clearTimeout(firstBeatTimer);
+        traceHeartbeat();
+        restartAnimation("buzz");
         navigator.vibrate?.(BUZZ_MILLISECONDS);   // Android phones. iPhones and computers skip it
     }
 
-    function restartBuzzAnimation(watchCase) {
-        watchCase.classList.remove("buzz");
-        void watchCase.offsetWidth;   // Restarts the animation
-        watchCase.classList.add("buzz");
+    function traceHeartbeat() {
+        restartAnimation("beat");
+        clearTimeout(traceTimer);
+        traceTimer = setTimeout(() => stopAnimations("beat", "buzz"), TRACE_MILLISECONDS);
+    }
+
+    function restartAnimation(className) {
+        stopAnimations(className);
+        document.querySelectorAll(".case").forEach(watchCase => {
+            void watchCase.offsetWidth;   // Restarts the animation
+            watchCase.classList.add(className);
+        });
+    }
+
+    function stopAnimations(...classNames) {
+        document.querySelectorAll(".case").forEach(watchCase => watchCase.classList.remove(...classNames));
     }
 
     /* Watch screens */
@@ -219,7 +238,7 @@
         const box = createElement("input", "");
         box.type = "checkbox";
         box.checked = target.hasPulse;
-        box.addEventListener("change", () => { stopDemo(); target.hasPulse = box.checked; restartPulse(); });
+        box.addEventListener("change", () => { stopDemo(); target.hasPulse = box.checked; isPulseFelt = true; restartPulse(); });
         label.append(box);
         return label;
     }
@@ -284,6 +303,8 @@
         closeForm();
         clearLastChange();
         tasks = createTasks(START_TASKS);
+        tasks[0].hasPulse = true;
+        isPulseFelt = false;
         showMain();
         tell("You're wrapping presents, and the tape is missing. Tap Add.");
     }
@@ -309,6 +330,7 @@
         clearLastChange();
         const thisDemo = demoNumber;
         tasks = createTasks(demos[name].tasks);
+        isPulseFelt = true;
         showMain();
         tell("Watch this...");
         await pause(900);

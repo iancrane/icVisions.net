@@ -159,11 +159,11 @@ html {
   stroke : none;
 }
 
-.buzz .trace {
+.beat .trace {
   animation: trace 1.3s linear;
 }
 
-.buzz .dot {
+.beat .dot {
   animation: dot 0.4s linear;
 }
 
@@ -696,7 +696,7 @@ html {
     0%, 60% { opacity: 1; stroke-dashoffset: 0; }
   }
 
-  .buzz .dot {
+  .beat .dot {
     animation: none;
   }
 }
