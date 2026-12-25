@@ -18,10 +18,6 @@
   line-height: 1.4em;
 }
 
-.sq-intro .case {
-  --screenSize: 240px;
-}
-
 .sq-steps {
   display              : grid;
   gap                  : 15px;
