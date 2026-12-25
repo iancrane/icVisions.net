@@ -6,6 +6,8 @@
     const SPLITTING_AND = new RegExp(`(?<!\\b(?:go|come|run|try))\\s+and\\s+(?=(?:${ACTION_WORDS})\\b)`, "i");   // Keeps "go and get milk" whole
     const PULSE_SECONDS = 10;
     const BUZZ_MILLISECONDS = 200;
+    const TRACE_MILLISECONDS = 1300;    // The green dot's trip across the heartbeat line, and its fading trail
+    const HEARTBEAT = "M0 148H38L55 134 71 148H88L98 160 110 62 127 184 139 148H159L177 128 194 148H260L277 134 293 148H309L319 160 331 62 347 184 360 148H380L398 128 416 148H440";
     const START_TASKS = ["Wrap presents"];
     const IDEAS = {
         add: ["Find the tape", "Take a shower and then get dressed"],
@@ -13,7 +15,6 @@
     };
 
     const screen = document.getElementById("screen");
-    const watchCase = screen.parentElement;
     const status = document.getElementById("status");
     const speakForm = document.getElementById("speak");
     const speakLabel = document.getElementById("speakLabel");
@@ -24,8 +25,10 @@
     let lastChange = null;          // { label, previousTasks }, for the Cancel or Undo button. Null hides it
     let changeTimer = 0;
     let pulseTimer = 0;
+    let buzzTimer = 0;
     let holdTimer = 0;
     let pendingAdd = null;          // { mode: "add" or "insert", isTyped, hasPulse }
+    let mirrorObserver = new MutationObserver(() => {});
     let demoNumber = 0;             // Changes whenever a demo starts or is interrupted
 
     const demos = {
@@ -111,10 +114,17 @@
     }
 
     function buzz() {
+        const watchCases = document.querySelectorAll(".case");
+        watchCases.forEach(restartBuzzAnimation);
+        clearTimeout(buzzTimer);
+        buzzTimer = setTimeout(() => watchCases.forEach(watchCase => watchCase.classList.remove("buzz")), TRACE_MILLISECONDS);
+        navigator.vibrate?.(BUZZ_MILLISECONDS);   // Android phones. iPhones and computers skip it
+    }
+
+    function restartBuzzAnimation(watchCase) {
         watchCase.classList.remove("buzz");
         void watchCase.offsetWidth;   // Restarts the animation
         watchCase.classList.add("buzz");
-        navigator.vibrate?.(BUZZ_MILLISECONDS);   // Android phones. iPhones and computers skip it
     }
 
     /* Watch screens */
@@ -149,8 +159,17 @@
         }
 
         const panel = createButton("task", "", showList);
+        if (tasks[0].hasPulse) panel.append(createHeartbeat());
         panel.append(createElement("span", "depth", `${tasks.length} deep`), createTaskName(tasks[0].name));
         return panel;
+    }
+
+    // A still gray line on a green grid. At each buzz, a green dot traces it
+    function createHeartbeat() {
+        const heartbeat = createElement("span", "heartbeat");
+        heartbeat.innerHTML = `<svg viewBox="0 0 440 239" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <path d="${HEARTBEAT}"/><path class="trace" pathLength="1" d="${HEARTBEAT}"/><circle class="dot" r="7" style="offset-path: path('${HEARTBEAT}')"/></svg>`;
+        return heartbeat;
     }
 
     function createTaskName(text) {
@@ -168,12 +187,8 @@
     }
 
     function createDoneButton() {
-        const doneButton = createButton("done", "", () => { finishTask(); showMain(); });
-        if (tasks.length > 1) {
-            doneButton.append(createElement("small", "", "Done - next up"), createElement("span", "next", tasks[1].name));
-        } else {
-            doneButton.textContent = "Done";
-        }
+        const doneButton = createButton("done", "Done", () => { finishTask(); showMain(); });
+        if (tasks.length > 1) doneButton.append(createElement("small", "next", `Next: ${tasks[1].name}`));
         return doneButton;
     }
 
@@ -192,7 +207,7 @@
 
     function showWords(mode, words, isTyped) {
         const panel = createElement("div", "full");
-        const title = isTyped ? "Typing" : mode === "add" ? "New current task" : "Goes next";
+        const title = isTyped ? "Typing" : mode === "add" ? "New current task" : "Next task";
         panel.append(createElement("b", "", title), createElement("span", "heard", words));
         if (mode === "add" && !isTyped) panel.append(createPulseBox("Pulse", pendingAdd));
         screen.replaceChildren(panel);
@@ -236,7 +251,7 @@
 
     function startAdding(mode, isTyped) {
         pendingAdd = { mode, isTyped, hasPulse: false };
-        showWords(mode, "...", isTyped);
+        showWords(mode, isTyped ? "..." : "Listening...", isTyped);
         speakLabel.textContent = isTyped ? "Type the task" : "Type or pick what you'd say";
         ideas.replaceChildren(...(isTyped ? [] : IDEAS[mode]).map(createIdeaButton));
         wordsInput.value = "";
@@ -273,7 +288,7 @@
         tell("You're wrapping presents, and the tape is missing. Tap Add.");
     }
 
-    /* Show me */
+    /* Acting out an answer */
 
     const demoSteps = {
         press: className => { showMain(); screen.querySelector("." + className).classList.add("pressed"); },
@@ -296,7 +311,6 @@
         tasks = createTasks(demos[name].tasks);
         showMain();
         tell("Watch this...");
-        scrollToWatch();
         await pause(900);
 
         for (const [step, ...values] of demos[name].steps) {
@@ -310,9 +324,25 @@
         demoNumber++;
     }
 
-    function scrollToWatch() {
-        const isWatchPinned = getComputedStyle(document.getElementById("demo")).position === "sticky";
-        if (!isWatchPinned) document.getElementById("demo").scrollIntoView();
+    // A small copy of the watch, for phones, where the real one is out of view above the chart
+    function createMirror() {
+        const mirrorScreen = createElement("div", "screen");
+        const mirrorCase = createElement("div", "case");
+        const mirrorStatus = createElement("p", "mirrorStatus");
+        const mirror = createElement("div", "mirror");
+        mirrorCase.append(mirrorScreen);
+        mirror.append(mirrorCase, mirrorStatus);
+        mirror.inert = true;
+
+        const copyWatch = () => {
+            mirrorScreen.replaceChildren(...screen.cloneNode(true).childNodes);
+            mirrorStatus.textContent = status.textContent;
+        };
+        mirrorObserver.disconnect();
+        mirrorObserver = new MutationObserver(copyWatch);
+        [screen, status].forEach(element => mirrorObserver.observe(element, { childList: true, subtree: true, attributes: true }));
+        copyWatch();
+        return mirror;
     }
 
     function pause(milliseconds) {
@@ -324,6 +354,6 @@
         finishAdding(wordsInput.value);
     });
     document.getElementById("reset").addEventListener("click", reset);
-    document.querySelectorAll("[data-demo]").forEach(button => button.addEventListener("click", () => playDemo(button.dataset.demo)));
+    window.sideQuestWatch = { playDemo, reset, createMirror };
     reset();
 })();

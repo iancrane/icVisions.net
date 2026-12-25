@@ -36,7 +36,7 @@
             <h1>SideQuest help</h1>
             <p class="hint">This watch works. Tap it.</p>
             <div class="case">
-                <div id="screen"></div>
+                <div id="screen" class="screen"></div>
             </div>
             <p id="status" aria-live="polite"></p>
             <form id="speak" hidden>
@@ -47,119 +47,14 @@
             <button id="reset" type="button" class="link">Start over</button>
         </div>
         <div id="topics" role="main">
-            <nav aria-label="Help topics">
-                <a href="#basics">The basics</a>
-                <a href="#faster">Go faster</a>
-                <a href="#phone">Phone app</a>
-                <a href="#trouble">Fix a problem</a>
-            </nav>
-            <section id="basics">
-                <h2>The basics</h2>
-                <article>
-                    <h3>Something came up, and I'm doing it now</h3>
-                    <p>Tap <b>Add</b> and say it. It becomes your current task, and what you were doing waits underneath.</p>
-                    <button type="button" data-demo="add">Show me</button>
-                </article>
-                <article>
-                    <h3>Something came up, but it can wait</h3>
-                    <p>Tap <b>Insert</b> and say it. You stay on your current task, and the new one goes next.</p>
-                    <button type="button" data-demo="insert">Show me</button>
-                </article>
-                <article>
-                    <h3>I finished. What was I doing?</h3>
-                    <p>The wide <b>Done</b> button already tells you what's next up. Tap it to finish your current task.</p>
-                    <button type="button" data-demo="done">Show me</button>
-                </article>
-                <article>
-                    <h3>Oops, that's not what I said</h3>
-                    <p>Tap <b>Cancel</b>. For 5 seconds after you add or insert something, it takes the place of Done. It takes back everything you just added, and none of it counts as finished.</p>
-                    <button type="button" data-demo="cancel">Show me</button>
-                </article>
-                <article>
-                    <h3>Oops, I wasn't finished</h3>
-                    <p>Tap <b>Undo</b>. It sits beside Done for 5 seconds after you finish a task. If you finished it from the tile, open SideQuest to find it.</p>
-                    <button type="button" data-demo="undo">Show me</button>
-                </article>
-                <article>
-                    <h3>Keep me on track</h3>
-                    <p>Tick <b>Pulse</b> while you're adding a task, and your watch gives you a short buzz every 10 seconds until it's done. If you add several at once, each one buzzes when its turn comes. If something else goes on top, the buzzing waits. To turn it on or off later, tap your current task.</p>
-                    <button type="button" data-demo="pulse">Show me</button>
-                </article>
-                <article>
-                    <h3>What else is waiting?</h3>
-                    <p>Tap your current task to see the whole stack, and swipe right to go back. You can turn Pulse on or off here, but tasks can't be edited or moved.</p>
-                    <button type="button" data-demo="list">Show me</button>
-                </article>
-            </section>
-            <section id="faster">
-                <h2>Go faster</h2>
-                <article>
-                    <h3>Add several at once</h3>
-                    <p>Say <b>then</b> between tasks: &ldquo;take a shower and then get dressed&rdquo;. They go in the order you said them. After a &ldquo;then&rdquo;, it also splits at &ldquo;and&rdquo; when a new action follows, so &ldquo;buy bread and milk and then cook&rdquo; is two tasks. Say it in one go, because a long pause ends the recording.</p>
-                    <button type="button" data-demo="several">Show me</button>
-                </article>
-                <article>
-                    <h3>Type instead of talking</h3>
-                    <p>In the watch app, touch and hold <b>Add</b> or <b>Insert</b>. Tasks you type on the watch are never split, so this is also the way to add a task with the word &ldquo;then&rdquo; in it.</p>
-                    <button type="button" data-demo="typing">Show me</button>
-                </article>
-                <article>
-                    <h3>Skip opening the app</h3>
-                    <p>The SideQuest tile has Add, Insert and Done buttons. To add it, touch and hold any tile, tap <b>Add tiles</b>, and choose <b>SideQuest</b>.</p>
-                </article>
-                <article>
-                    <h3>See your task on the watch face</h3>
-                    <p>Touch and hold the watch face, tap <b>Customize</b>, and tap a spot. Choose <b>SideQuest</b>, then <b>Current task</b>. A small spot fits only 7 characters, so pick a long one if you can.</p>
-                </article>
-            </section>
-            <section id="phone">
-                <h2>Phone app</h2>
-                <article>
-                    <h3>Use it from your phone</h3>
-                    <p>Your stack is at the top, with <b>Add</b>, <b>Insert</b> and <b>Done</b>. Type or dictate the task first, then tap Add or Insert. The word &ldquo;then&rdquo; splits tasks here too, even when you type. It's the same stack as on your watch. If the watch is out of reach, your changes wait and catch up later.</p>
-                </article>
-                <article>
-                    <h3>See what you got done</h3>
-                    <p>Below your stack are today's rings, your streak, the last 7 days, and a timeline of today's quests and detours.</p>
-                </article>
-                <article>
-                    <h3>Quests and detours</h3>
-                    <p>Every task you finish counts as a <b class="quest">quest</b>. A <b class="detour">detour</b> is one you took on while another task you had started was waiting. Finish at least one task a day to keep your streak.</p>
-                </article>
-            </section>
-            <section id="trouble">
-                <h2>Fix a problem</h2>
-                <article>
-                    <h3>It says &ldquo;Nothing added&rdquo;</h3>
-                    <p>It didn't hear anything for 5 seconds, and your stack hasn't changed. Tap <b>Speak again</b> or <b>Type task</b>. Wait until the screen says <b>Listening</b> before you talk.</p>
-                </article>
-                <article>
-                    <h3>I get a different listening screen</h3>
-                    <p>That's your watch's own speech screen. SideQuest uses it when it isn't allowed to use the microphone. On the watch, open <b>Settings</b>, find SideQuest under <b>Apps</b>, and allow it.</p>
-                </article>
-                <article>
-                    <h3>It can't understand me away from my phone</h3>
-                    <p>Turning speech into text may need your phone or Wi-Fi. Touch and hold <b>Add</b> to type instead.</p>
-                </article>
-                <article>
-                    <h3>It split one task into two</h3>
-                    <p>It heard &ldquo;then&rdquo;. Tap <b>Cancel</b> and type the task.</p>
-                </article>
-                <article>
-                    <h3>It didn't split my tasks</h3>
-                    <p>It needs to hear the word &ldquo;then&rdquo;. &ldquo;Shave and shower&rdquo; is one task. &ldquo;Shave, then shower&rdquo; is two.</p>
-                </article>
-                <article>
-                    <h3>I can't feel the pulse</h3>
-                    <p>Pulse only buzzes for your current task, so check that it's on top and still ticked. In Do Not Disturb, your watch has to allow alarms. The buzzes also slow down when the watch lies still with the screen off.</p>
-                </article>
-            </section>
-            <p class="fine">Tasks are saved on your watch and stay there when you close the app. SideQuest runs on Galaxy Watch4 and later. The phone app is for Android.</p>
+            <div id="chart" aria-live="polite"></div>
+            <p class="fine">Galaxy Watch4 and later. Phone app: Android.</p>
         </div>
 	</div>
 	<div id="footer" role="contentinfo" class="gradient-separator-top">
         <div id="copyright">Copyright &copy; 2026 icVisions, LLC</div>
 	</div>
 	<script src="help.js"></script>
+	<script src="helpChart.js"></script>
 </body>
 </html>

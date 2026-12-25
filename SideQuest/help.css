@@ -1,6 +1,6 @@
 @charset "utf-8";
 
-/* SideQuest help page. The watch stays in view while the topics scroll past. */
+/* SideQuest help page. The watch stays in view beside the flow chart. */
 :root {
   --navy  : #1f2a44;
   --blue  : #2e4a8b;
@@ -26,8 +26,7 @@ html {
 }
 
 #main button:focus-visible,
-#main input:focus-visible,
-#topics a:focus-visible {
+#main input:focus-visible {
   outline       : 3px solid #f2a33a;
   outline-offset: 2px;
 }
@@ -89,7 +88,7 @@ html {
   bottom       : -26px;
 }
 
-#screen {
+.screen {
   background    : #000;
   border        : 6px solid #000;
   border-radius : 50%;
@@ -104,14 +103,14 @@ html {
   z-index       : 1;
 }
 
-#screen button {
+.screen button {
   border : 0;
   color  : var(--ice);
   margin : 0;
   padding: 0;
 }
 
-#screen .task {
+.screen .task {
   background    : linear-gradient(to right, var(--blue), #141b2e);
   display       : flex;
   flex          : 0 0 54%;
@@ -120,44 +119,97 @@ html {
   justify-content: center;
   line-height   : 1.12;
   margin-bottom : -4px;
+  position      : relative;
 }
 
-#screen .empty {
+.screen .depth,
+.screen .name {
+  position: relative;
+}
+
+/* Heartbeat, behind the current task while its Pulse is on */
+.screen .heartbeat {
+  background     : linear-gradient(rgba(43,255,74,0.13) 1px, transparent 1px), linear-gradient(to right, rgba(43,255,74,0.13) 1px, transparent 1px);
+  background-size: 15px 15px;
+  inset          : 0;
+  overflow       : hidden;
+  position       : absolute;
+}
+
+.heartbeat svg {
+  fill           : none;
+  height         : 100%;
+  stroke         : rgba(255,255,255,0.26);
+  stroke-linejoin: round;
+  stroke-width   : 4;
+  width          : 100%;
+}
+
+.heartbeat .trace {
+  filter          : drop-shadow(0 0 5px #2bff4a);
+  opacity         : 0;
+  stroke          : #2bff4a;
+  stroke-dasharray: 1;
+}
+
+.heartbeat .dot {
+  fill   : #d8ffde;
+  filter : drop-shadow(0 0 6px #2bff4a);
+  opacity: 0;
+  stroke : none;
+}
+
+.buzz .trace {
+  animation: trace 1.3s linear;
+}
+
+.buzz .dot {
+  animation: dot 0.4s linear;
+}
+
+@keyframes trace {
+  0%   { opacity: 1; stroke-dashoffset: 1; }
+  31%  { opacity: 1; stroke-dashoffset: 0; }
+  100% { opacity: 0; stroke-dashoffset: 0; }
+}
+
+@keyframes dot {
+  from { offset-distance: 0%; opacity: 1; }
+  to   { offset-distance: 100%; opacity: 1; }
+}
+
+.screen .empty {
   background: #2a2e38;
 }
 
-#screen .depth {
+.screen .depth {
   font-size    : 13px;
   margin-bottom: 8px;
 }
 
-#screen .name {
+.screen .name {
   max-width    : 210px;
   overflow-wrap: anywhere;
 }
 
-#screen .middle {
+.screen .middle {
   display: flex;
   flex   : 0 0 21%;
   gap    : 4px;
 }
 
-#screen .done {
+.screen .done {
   background : var(--pale);
   color      : #0f1f4b;
   flex       : 1;
-  font-size  : 17px;
-  line-height: 1.25;
+  font-size  : 20px;
+  line-height: 1.2;
   min-width  : 0;
 }
 
-#screen .done small {
-  display  : block;
-  font-size: 13px;
-}
-
-#screen .next {
+.screen .next {
   display      : block;
+  font-size    : 14px;
   margin       : 0 auto;
   max-width    : 86%;
   overflow     : hidden;
@@ -165,26 +217,26 @@ html {
   white-space  : nowrap;
 }
 
-#screen .undo {
+.screen .undo {
   background  : var(--slate);
   flex        : 0 0 30%;
   font-size   : 15px;
   padding-left: 12px;
 }
 
-#screen .cancel {
+.screen .cancel {
   background: var(--slate);
   flex      : 1;
   font-size : 17px;
 }
 
-#screen .bottom {
+.screen .bottom {
   display: flex;
   flex   : 1;
   gap    : 4px;
 }
 
-#screen .bottom button {
+.screen .bottom button {
   flex          : 1;
   font-size     : 16px;
   padding-bottom: 16px;
@@ -192,21 +244,21 @@ html {
   user-select   : none;
 }
 
-#screen .add {
+.screen .add {
   background  : var(--blue);
   padding-left: 40px;
 }
 
-#screen .insert {
+.screen .insert {
   background   : var(--slate);
   padding-right: 40px;
 }
 
-#screen .pressed {
+.screen .pressed {
   box-shadow: inset 0 0 0 4px #f2a33a;
 }
 
-#screen .full {
+.screen .full {
   align-items    : center;
   background     : #141b2e;
   color          : var(--ice);
@@ -217,24 +269,24 @@ html {
   padding        : 0 34px;
 }
 
-#screen .full b {
+.screen .full b {
   color    : var(--pale);
   font-size: 15px;
 }
 
-#screen .heard {
+.screen .heard {
   font-size  : 20px;
   line-height: 1.25;
   margin-top : 8px;
 }
 
-#screen .stack {
+.screen .stack {
   justify-content: flex-start;
   overflow-y     : auto;
   padding        : 22px 26px 50px;
 }
 
-#screen .stack .item {
+.screen .stack .item {
   background   : var(--slate);
   border-radius: 16px;
   box-sizing   : border-box;
@@ -245,12 +297,12 @@ html {
   width        : 100%;
 }
 
-#screen .stack small {
+.screen .stack small {
   display  : block;
   font-size: 13px;
 }
 
-#screen .pulse {
+.screen .pulse {
   align-items  : center;
   background   : var(--slate);
   border-radius: 16px;
@@ -265,25 +317,25 @@ html {
   padding      : 4px 14px;
 }
 
-#screen .pulse input {
+.screen .pulse input {
   accent-color: var(--pale);
   height      : 20px;
   margin      : 0;
   width       : 20px;
 }
 
-#screen .pulse:has(:checked) {
+.screen .pulse:has(:checked) {
   background: var(--blue);
 }
 
-#screen .stack .pulse {
+.screen .stack .pulse {
   justify-content: space-between;
   margin-top     : 5px;
   text-align     : left;
   width          : 100%;
 }
 
-#screen .backButton {
+.screen .backButton {
   background     : none;
   flex           : none;
   font-size      : 15px;
@@ -300,7 +352,7 @@ html {
   40%, 80% { transform: translateX(4px) rotate(1deg); }
 }
 
-#screen .stack .current {
+.screen .stack .current {
   background: var(--pale);
   color     : #0f1f4b;
 }
@@ -370,59 +422,203 @@ html {
   text-decoration: underline;
 }
 
-/* The topics
+/* The flow chart
 -------------------------------------------------------------- */
 #topics {
-  box-sizing: border-box;
-  max-width : 720px;
-  min-width : 0;
-  padding   : 28px clamp(20px, 5vw, 60px) 50px;
+  --line     : #a9b4cf;
+  --node     : 92px;
+  --lineWidth: 4px;
+  box-sizing : border-box;
+  min-width  : 0;
+  padding    : 32px 16px 40px;
+  text-align : center;
 }
 
-#topics nav {
-  display  : flex;
-  flex-wrap: wrap;
-  gap      : 4px 22px;
+#chart {
+  margin   : 0 auto;
+  max-width: 460px;
 }
 
-#topics nav a {
-  color          : var(--blue);
-  line-height    : 40px;
-  text-decoration: underline;
+.step {
+  scroll-margin-bottom: 20px;
 }
 
-#topics h2 {
-  font-size : 1.9em;
-  margin-top: 34px;
+/* A flow chart decision: pointed at both ends */
+.question {
+  background: var(--navy);
+  clip-path : polygon(22px 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 22px 100%, 0 50%);
+  color     : #fff;
+  font-size : 1.25em;
+  margin    : 0 auto;
+  padding   : 14px 44px;
+  width     : fit-content;
 }
 
-#topics article {
-  border-top: 1px solid #ccc;
-  padding   : 16px 0 18px;
+/* The trunk runs down the middle, and each choice has an arm to it. It ends beside the last row until something is chosen */
+.choices {
+  display              : grid;
+  gap                  : 16px 52px;
+  grid-auto-rows       : minmax(var(--node), auto);
+  grid-template-columns: 1fr 1fr;
+  padding              : 22px 0;
+  position             : relative;
 }
 
-#topics h3 {
-  font-size: 1.2em;
-  margin   : 0 0 4px 0;
+.choices::before {
+  background: var(--line);
+  bottom    : calc(22px + var(--node) / 2);
+  content   : "";
+  left      : calc(50% - var(--lineWidth) / 2);
+  position  : absolute;
+  top       : 0;
+  width     : var(--lineWidth);
 }
 
-#topics p {
-  line-height: 1.5;
+.decided .choices::before {
+  background: var(--blue);
+  bottom    : 0;
 }
 
-#topics article button {
-  background   : var(--blue);
-  border       : 0;
-  border-radius: 5px;
-  color        : #fff;
+#chart .choice {
+  align-items    : center;
+  background     : #fff;
+  border         : 3px solid var(--line);
+  border-radius  : 16px;
+  color          : var(--navy);
+  display        : flex;
+  flex-direction : column;
+  font-size      : 17px;
+  font-weight    : bold;
+  gap            : 6px;
+  justify-content: center;
+  line-height    : 1.15;
+  padding        : 8px 6px;
+  position       : relative;
+}
+
+.choice::after {
+  background: var(--line);
+  content   : "";
+  height    : var(--lineWidth);
+  left      : calc(100% + 3px);
+  position  : absolute;
+  top       : calc(50% - var(--lineWidth) / 2);
+  width     : 26px;
+}
+
+.choice:nth-child(even)::after {
+  left : auto;
+  right: calc(100% + 3px);
+}
+
+/* An odd one out sits on the trunk */
+.choice:last-child:nth-child(odd) {
+  grid-column : 1 / -1;
+  justify-self: center;
+  width       : calc(50% - 26px);
+}
+
+.choice:last-child:nth-child(odd)::after {
+  display: none;
+}
+
+#chart .choice:hover {
+  border-color: var(--blue);
+}
+
+#chart .choice[aria-pressed="true"] {
+  background  : var(--blue);
+  border-color: var(--blue);
+  color       : #fff;
+}
+
+.choice[aria-pressed="true"]::after {
+  background: var(--blue);
+}
+
+#chart svg {
+  fill           : none;
+  flex           : none;
+  stroke         : currentColor;
+  stroke-linecap : round;
+  stroke-linejoin: round;
+  stroke-width   : 2;
+}
+
+.choice svg {
+  height: 34px;
+  width : 34px;
+}
+
+/* Answers look like the watch's own buttons */
+.action {
+  background   : var(--ice);
+  border-radius: 28px;
+  color        : var(--navy);
+  font-size    : 1.2em;
+  font-weight  : bold;
+  margin       : 0 auto;
+  padding      : 14px 28px;
+  position     : relative;
+  width        : fit-content;
+}
+
+.action + .action {
+  margin-top: 18px;
+}
+
+.action + .action::before {
+  background: var(--blue);
+  content   : "";
+  height    : 18px;
+  left      : calc(50% - var(--lineWidth) / 2);
+  position  : absolute;
+  top       : -18px;
+  width     : var(--lineWidth);
+}
+
+.action.add {
+  background: var(--blue);
+  color     : #fff;
+}
+
+.action.insert {
+  background: var(--slate);
+  color     : #fff;
+}
+
+.action.done {
+  background: var(--pale);
+  color     : #0f1f4b;
+}
+
+.answer p {
+  line-height: 1.4;
+  margin     : 14px auto 0;
+  max-width  : 320px;
+}
+
+#chart .again {
+  align-items  : center;
+  background   : none;
+  border       : 2px solid var(--line);
+  border-radius: 22px;
+  color        : var(--blue);
+  display      : inline-flex;
   font-size    : 16px;
-  margin-top   : 8px;
+  gap          : 8px;
+  margin-top   : 14px;
   min-height   : 44px;
   padding      : 0 18px;
 }
 
-#topics article button:hover {
-  background: var(--navy);
+.again svg {
+  height: 20px;
+  width : 20px;
+}
+
+.mirror {
+  display: none;
 }
 
 .quest {
@@ -434,9 +630,9 @@ html {
 }
 
 #topics .fine {
-  border-top : 1px solid #ccc;
-  color      : #555;
-  padding-top: 16px;
+  color     : #555;
+  font-size : 0.9em;
+  margin-top: 36px;
 }
 
 @media (max-width: 799px) {
@@ -447,6 +643,27 @@ html {
   #demo {
     min-height: 0;
     position  : static;
+  }
+
+  .mirror {
+    background   : var(--navy);
+    border-radius: 20px;
+    color        : #fff;
+    display      : block;
+    margin       : 16px auto 0;
+    max-width    : 320px;
+    padding      : 1px 12px 14px;
+  }
+
+  .mirror .case {
+    margin: 34px auto 32px;
+    width : fit-content;
+    zoom  : 0.75;
+  }
+
+  .answer .mirrorStatus {
+    margin-top: 0;
+    min-height: 2.8em;
   }
 }
 
@@ -460,7 +677,7 @@ html {
     margin: 28px 0 32px;
   }
 
-  #screen {
+  .screen {
     height: 250px;
     width : 250px;
   }
@@ -473,5 +690,13 @@ html {
 
   @keyframes buzz {
     50% { background: #f2a33a; }
+  }
+
+  @keyframes trace {
+    0%, 60% { opacity: 1; stroke-dashoffset: 0; }
+  }
+
+  .buzz .dot {
+    animation: none;
   }
 }
