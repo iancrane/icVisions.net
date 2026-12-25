@@ -18,8 +18,9 @@
 }
 
 .sq-watch {
-  height: 360px;
-  width : auto;
+  display: block;
+  height : 360px;
+  width  : auto;
 }
 
 .sq-steps {
