@@ -5,6 +5,7 @@
     const ACTION_WORDS = "book|bring|buy|call|check|clean|cook|do|drive|drop|eat|email|feed|find|finish|fix|get|go|grab|make|move|order|pack|pay|pick|put|return|schedule|send|set|shave|shower|start|take|turn|walk|wrap|write";
     const SPLITTING_AND = new RegExp(`(?<!\\b(?:go|come|run|try))\\s+and\\s+(?=(?:${ACTION_WORDS})\\b)`, "i");   // Keeps "go and get milk" whole
     const PULSE_SECONDS = 10;
+    const BUZZ_MILLISECONDS = 200;
     const START_TASKS = ["Wrap presents"];
     const IDEAS = {
         add: ["Find the tape", "Take a shower and then get dressed"],
@@ -113,6 +114,7 @@
         watchCase.classList.remove("buzz");
         void watchCase.offsetWidth;   // Restarts the animation
         watchCase.classList.add("buzz");
+        navigator.vibrate?.(BUZZ_MILLISECONDS);   // Android phones. iPhones and computers skip it
     }
 
     /* Watch screens */
