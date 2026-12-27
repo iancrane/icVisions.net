@@ -30,6 +30,7 @@
         nothing: "M12 4a8 8 0 1 0 .01 0M6.5 6.5l11 11",
         away: "M4 10a12 12 0 0 1 16 0M7 14a7 7 0 0 1 10 0M12 18v.01M4 4l16 16",
         joined: "M4 9h16v6H4z",
+        order: "M4 6h9M4 12h9M4 18h9M18 5v14M15 8l3-3 3 3M15 16l3 3 3-3",
         again: "M19 12a7 7 0 1 1-2-5M19 4v4h-4"
     };
 
@@ -39,16 +40,18 @@
         options: [
             {
                 icon: "spark", label: "Something came up", question: "When?", options: [
-                    { icon: "now", label: "Now", steps: ["Tap Add"], look: "add", text: "Your old task waits underneath.", demo: "add" },
-                    { icon: "later", label: "Later", steps: ["Tap Insert"], look: "insert", text: "It goes next. You stay on task.", demo: "insert" },
+                    { icon: "now", label: "Now", steps: ["Tap Add", "Say the task", "Tap Done"], look: "add", text: "Your old task waits underneath.", demo: "add" },
+                    { icon: "later", label: "Later", steps: ["Tap Insert", "Say the task", "Tap Done"], look: "insert", text: "It goes next. You stay on task.", demo: "insert" },
                     { icon: "several", label: "A few things", steps: ["Say “then” between them"], look: "add", text: "Say it all in one go.", demo: "several" }
                 ]
             },
-            { icon: "check", label: "I finished", steps: ["Tap Done"], look: "done", text: "The button shows what's next.", demo: "done" },
+            { icon: "check", label: "I finished", steps: ["Tap Done"], look: "done", text: "Your next task becomes current.", demo: "done" },
             {
                 icon: "drift", label: "I lose track", question: "What helps?", options: [
-                    { icon: "heartbeat", label: "Nudge me", steps: ["Tap the heart"], look: "done", text: "Green is on: a short buzz every 10 seconds, until you turn it off.", demo: "pulse" },
-                    { icon: "stack", label: "See it all", steps: ["Tap your task"], look: "add", text: "Swipe right to go back.", demo: "list" }
+                    { icon: "heartbeat", label: "Nudge me", steps: ["Tap the heart"], look: "done", text: "Green is on. The pulse reminds you until you turn it off.", demo: "pulse" },
+                    { icon: "heartbeat", label: "Change pulse speed", steps: ["Hold the heart", "Turn the dial", "Tap Back"], look: "done", text: "Choose how often it buzzes.", demo: "speed" },
+                    { icon: "stack", label: "See it all", steps: ["Tap your task", "Tap Back"], look: "add", text: "Your tasks are in order.", demo: "list" },
+                    { icon: "order", label: "Change the order", steps: ["Tap your task", "Press and hold a task, then drag", "Tap Back"], look: "add", text: "The top one is what you're doing now.", demo: "reorder" }
                 ]
             },
             {
@@ -60,12 +63,13 @@
             },
             {
                 icon: "doors", label: "Another way", question: "Which one?", options: [
-                    { icon: "keyboard", label: "Type", steps: ["Hold Add or Insert"], look: "add", text: "Typed on the watch, a task is never split.", demo: "typing" },
+                    { icon: "keyboard", label: "Type", steps: ["Hold Add or Insert", "Type the task", "Tap Save"], look: "add", text: "Or tap Type... while listening. Typed tasks are never split.", demo: "typing" },
                     { icon: "tile", label: "Tile", steps: ["Hold any tile", "Add tiles", "SideQuest"], text: "Add, Insert and Done, without opening the app." },
                     { icon: "watch", label: "Watch face", steps: ["Hold the watch face", "Customize", "Tap a long spot", "SideQuest", "Current task"], text: "A small spot only fits 7 characters." },
                     {
                         icon: "phone", label: "Phone", question: "To do what?", options: [
                             { icon: "plus", label: "Add tasks", steps: ["Type or dictate", "Tap Add or Insert"], text: "Same stack as your watch. If the watch is away, it catches up later." },
+                            { icon: "order", label: "Change the order", steps: ["Hold a task and drag it"], text: "Your watch follows." },
                             {
                                 icon: "chart", label: "Look back", steps: ["Scroll down"], text: "One quest a day keeps your streak.",
                                 legend: [["quest", "Quest", "a task you finished"], ["detour", "Detour", "one that cut in on another"]]
@@ -78,14 +82,14 @@
                 icon: "wrench", label: "Not working", question: "What's wrong?", options: [
                     {
                         icon: "silent", label: "Can't hear me", question: "What do you see?", options: [
-                            { icon: "nothing", label: "Nothing added", steps: ["Tap Speak again", "Wait for “Listening”", "Talk"], text: "It stops after 5 quiet seconds." },
+                            { icon: "nothing", label: "Nothing added", steps: ["Tap Speak", "Wait for “Listening”", "Talk", "Tap Done"], text: "Or tap Type... to use the keyboard.", demo: "nothing" },
                             { icon: "screen", label: "A different screen", steps: ["Watch Settings", "Apps", "SideQuest", "Allow the microphone"] },
                             { icon: "away", label: "Fails away from phone", steps: ["Hold Add to type"], look: "add", text: "Speech may need your phone or Wi-Fi.", demo: "typing" }
                         ]
                     },
                     {
                         icon: "split", label: "Wrong split", question: "What did you get?", options: [
-                            { icon: "split", label: "One became two", steps: ["Tap Cancel", "Hold Add to type"], text: "It heard “then”. Typing never splits.", demo: "typing" },
+                            { icon: "split", label: "One became two", steps: ["Tap Cancel", "Hold Add to type", "Tap Save"], text: "It heard “then”. Typing never splits.", demo: "split" },
                             { icon: "joined", label: "Two became one", steps: ["Say “then” between them"], look: "add", text: "“Shave and shower” is one task. “Shave, then shower” is two.", demo: "several" }
                         ]
                     },
